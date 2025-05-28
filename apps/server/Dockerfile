@@ -21,7 +21,7 @@ COPY package.json pnpm-lock.yaml ./
 # Copy ALL package.json files from the apps directory
 # This ensures pnpm knows about all workspace packages for a full install
 # Adjust the glob if your structure is different or you have more apps
-COPY apps/**/package.json ./apps/ # This will create /app/apps/server/package.json etc.
+COPY apps/server/package.json ./apps/server/package.json
 # Specifically copy tsconfig for the server to its place if needed by root or other steps later
 # (though for `pnpm run build` inside apps/server, it primarily uses its own tsconfig)
 COPY apps/server/tsconfig.json ./apps/server/tsconfig.json
