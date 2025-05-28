@@ -4,7 +4,7 @@
   "description": "Live Polling System Backend",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "pnpm tsc",
     "start": "node dist/index.js",
     "dev": "nodemon src/index.ts",
     "lint": "eslint . --ext .ts",
