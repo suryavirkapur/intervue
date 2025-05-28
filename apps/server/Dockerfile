@@ -13,7 +13,7 @@ COPY package.json pnpm-lock.yaml ./
 
 COPY apps/server/package.json ./apps/server/package.json
 COPY apps/server/tsconfig.json ./apps/server/tsconfig.json
-RUN pnpm install --filter server --frozen-lockfile
+RUN pnpm install --filter server --no-frozen-lockfile
 
 COPY apps/server/src ./apps/server/src
 
