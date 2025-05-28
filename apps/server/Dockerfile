@@ -9,7 +9,7 @@ RUN npm install -g pnpm@9.1.0
 # Set the main working directory for the app (monorepo root context)
 WORKDIR /app
 
-ENV NODE_ENV=production
+# ENV NODE_ENV=production
 ENV PORT=4000
 # Update this with your actual client URL if deploying
 ENV CLIENT_URL=https://intervue.svk77.com
