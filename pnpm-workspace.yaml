@@ -1,6 +1,0 @@
-packages:
-  - "apps/*"
-
-onlyBuiltDependencies:
-  - "@tailwindcss/oxide"
-  - core-js
