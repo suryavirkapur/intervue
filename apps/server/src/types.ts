@@ -11,23 +11,23 @@ export interface Poll {
   results: Record<string, number>; // optionId: count
   isActive: boolean;
   timerDuration: number; // in seconds
-  startTime?: number; // timestamp when poll was started/resumed
+  startTime?: number; // timestamp when poll was started
   timeRemaining?: number; // seconds
   creatorId: string; // teacher's socket ID
-  answeredStudents: Set<string>; // Set of student socket IDs who have answered
+  answeredStudents: Set<string>; // set of student socket IDs who have answered
   timerId?: NodeJS.Timeout;
 }
 
 export interface Student {
   id: string; // socket.id
   name: string;
-  uniqueStudentId: string; // Persistent ID from client's sessionStorage
+  uniqueStudentId: string; // persistent id from client sessionStorage
 }
 
 export interface ChatMessage {
   id: string;
   senderName: string;
-  senderId: string; // socket.id of sender
+  senderId: string;
   senderType: 'teacher' | 'student';
   message: string;
   timestamp: number;

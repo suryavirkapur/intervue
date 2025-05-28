@@ -3,7 +3,6 @@ import { store } from './store';
 
 import { Poll } from './types';
 
-// This type represents what's safe to send to the client
 type ClientSafePoll = Omit<Poll, 'timerId'>;
 
 function sanitizePollForClient(
@@ -19,14 +18,9 @@ export function initializeSocketHandlers(io: Server) {
   io.on('connection', (socket: Socket) => {
     console.log(`User connected: ${socket.id}`);
 
-    // Emit initial state if needed (e.g. current poll, participants)
     if (store.currentPoll && store.currentPoll.isActive) {
-      socket.emit('poll:current', sanitizePollForClient(store.currentPoll)); // MODIFIED
+      socket.emit('poll:current', sanitizePollForClient(store.currentPoll));
     } else if (store.currentPoll && !store.currentPoll.isActive) {
-      // If poll just ended, send results (current structure is fine as it sends selective data)
-      // If you were to send the poll object:
-      // socket.emit('poll:resultsUpdate', { ...sanitizePollForClient(store.currentPoll), isFinal: true });
-      // Current code:
       socket.emit('poll:resultsUpdate', {
         pollId: store.currentPoll.id,
         results: store.currentPoll.results,
@@ -47,14 +41,13 @@ export function initializeSocketHandlers(io: Server) {
       store.teacherSocketId = socket.id;
       console.log(`Teacher registered: ${socket.id}`);
       socket.emit('teacher:registered', { teacherId: socket.id });
-      io.emit('participants:update', store.getActiveStudentsInfo()); // Update for all
+      io.emit('participants:update', store.getActiveStudentsInfo());
 
       const pastPollsToSend = store.pastPolls.map((p) =>
         sanitizePollForClient(p as Poll),
       );
       socket.emit('poll:history', pastPollsToSend);
 
-      // If there's an inactive poll (e.g. server restart then teacher reconnects)
       if (store.currentPoll && !store.currentPoll.isActive) {
         socket.emit('poll:resultsUpdate', {
           pollId: store.currentPoll.id,
@@ -97,7 +90,6 @@ export function initializeSocketHandlers(io: Server) {
         }
 
         if (store.currentPoll) {
-          // Archive previous poll before creating new one
           store.archiveCurrentPoll();
         }
 
@@ -107,7 +99,7 @@ export function initializeSocketHandlers(io: Server) {
           timer,
           socket.id,
         );
-        io.emit('poll:new', sanitizePollForClient(newPollData)); // MODIFIED
+        io.emit('poll:new', sanitizePollForClient(newPollData));
 
         console.log(`New poll created by ${socket.id}: ${newPollData.id}`);
 
@@ -115,11 +107,11 @@ export function initializeSocketHandlers(io: Server) {
         newPollData.timerId = setTimeout(() => {
           if (
             store.currentPoll &&
-            store.currentPoll.id === newPollData.id && // newPollData is the poll whose timer this is
+            store.currentPoll.id === newPollData.id &&
             store.currentPoll.isActive
           ) {
-            const pollThatEnded = { ...store.currentPoll }; // Capture details before archiving
-            store.archiveCurrentPoll(); // Ends, archives, and sets store.currentPoll to null
+            const pollThatEnded = { ...store.currentPoll };
+            store.archiveCurrentPoll();
 
             io.emit('poll:ended', {
               pollId: pollThatEnded.id,
@@ -130,7 +122,6 @@ export function initializeSocketHandlers(io: Server) {
             console.log(`Poll ${pollThatEnded.id} ended due to timer.`);
 
             if (store.teacherSocketId) {
-              // Send updated history to the teacher
               const pastPollsToSend = store.pastPolls.map((p) =>
                 sanitizePollForClient(p as Poll),
               );
@@ -139,7 +130,6 @@ export function initializeSocketHandlers(io: Server) {
                 pastPollsToSend,
               );
 
-              // Notify teacher specifically about timer ending
               io.to(store.teacherSocketId).emit(
                 'poll:endedByTimer',
                 pollThatEnded.id,
@@ -161,8 +151,8 @@ export function initializeSocketHandlers(io: Server) {
         });
       }
 
-      const pollThatEnded = { ...store.currentPoll! }; // Capture details, non-null due to isActive check
-      store.archiveCurrentPoll(); // Ends, archives, and sets store.currentPoll to null
+      const pollThatEnded = { ...store.currentPoll! };
+      store.archiveCurrentPoll();
 
       io.emit('poll:ended', {
         pollId: pollThatEnded.id,
@@ -172,7 +162,6 @@ export function initializeSocketHandlers(io: Server) {
       });
       console.log(`Poll ${pollThatEnded.id} ended early by teacher.`);
 
-      // Send updated history to the teacher
       if (store.teacherSocketId) {
         const pastPollsToSend = store.pastPolls.map((p) =>
           sanitizePollForClient(p as Poll),
@@ -257,8 +246,8 @@ export function initializeSocketHandlers(io: Server) {
               store.getStudentCount() &&
             store.getStudentCount() > 0
           ) {
-            const pollThatEnded = { ...store.currentPoll! }; // Capture details
-            store.archiveCurrentPoll(); // Ends, archives, and sets store.currentPoll to null
+            const pollThatEnded = { ...store.currentPoll! };
+            store.archiveCurrentPoll();
 
             io.emit('poll:ended', {
               pollId: pollThatEnded.id,
@@ -344,7 +333,6 @@ export function initializeSocketHandlers(io: Server) {
       } else if (sender) {
         senderName = sender.name;
       } else {
-        // Could be a user who hasn't fully joined, or observer. For now, block.
         return socket.emit('error', {
           message: 'Cannot send message, user not fully identified.',
         });
@@ -362,17 +350,15 @@ export function initializeSocketHandlers(io: Server) {
     socket.on('disconnect', () => {
       console.log(`User disconnected: ${socket.id}`);
       if (socket.id === store.teacherSocketId) {
-        store.teacherSocketId = null; // Teacher disconnected
+        store.teacherSocketId = null;
         console.log('Teacher disconnected');
-        // Optionally, could end current poll if teacher disconnects.
-        // For now, poll continues.
       } else {
         const student = store.getStudent(socket.id);
         if (student) {
           store.removeStudent(socket.id);
           io.emit('participants:update', store.getActiveStudentsInfo());
           console.log(`Student ${student.name} disconnected.`);
-          // If this was the last student to answer for poll completion:
+
           if (
             store.currentPoll &&
             store.currentPoll.isActive &&

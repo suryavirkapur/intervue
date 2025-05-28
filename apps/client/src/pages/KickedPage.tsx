@@ -14,7 +14,6 @@ function KickedPage() {
         <br />
         Please close this tab or try joining a different session if applicable.
       </p>
-      {/* Optionally, a button to go back to welcome, but session is cleared */}
     </div>
   );
 }

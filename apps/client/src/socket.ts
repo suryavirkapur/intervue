@@ -2,12 +2,11 @@ import { io, Socket } from 'socket.io-client';
 import { SERVER_URL } from './config';
 
 export const socket: Socket = io(SERVER_URL, {
-  autoConnect: false, // Connect manually after user setup
+  autoConnect: false,
   reconnectionAttempts: 5,
   reconnectionDelay: 3000,
 });
 
-// Optional: Basic connection logging
 socket.on('connect', () => {
   console.log('Socket connected:', socket.id);
 });

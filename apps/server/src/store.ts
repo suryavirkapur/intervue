@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 export const store = {
   currentPoll: null as Poll | null,
-  students: new Map<string, Student>(), // socket.id -> Student
+  students: new Map<string, Student>(),
   pastPolls: [] as Poll[],
   chatMessages: [] as ChatMessage[],
   teacherSocketId: null as string | null,
@@ -25,18 +25,12 @@ export const store = {
 
   getActiveStudentsInfo: (): ActiveStudentInfo[] => {
     return Array.from(store.students.values())
-      .filter((s) => s.id !== store.teacherSocketId) // Exclude teacher if they are in students Map
+      .filter((s) => s.id !== store.teacherSocketId)
       .map(({ id, name, uniqueStudentId }) => ({ id, name, uniqueStudentId }));
   },
 
   getStudentCount: () => {
     if (store.teacherSocketId && store.students.has(store.teacherSocketId)) {
-      // If teacher is also in students map (e.g. for chat presence)
-      // don't count them as a poll participant.
-      // This depends on whether teacher joins like students or has a special status.
-      // For now, assume students map is purely for students.
-      // If teacher also emits student:join, then this logic is needed.
-      // The current logic sets teacherSocketId separately.
     }
     return Array.from(store.students.values()).filter(
       (s) => s.id !== store.teacherSocketId,
@@ -50,7 +44,6 @@ export const store = {
     creatorId: string,
   ): Poll => {
     if (store.currentPoll && store.currentPoll.isActive) {
-      // Archive previous poll if it was somehow left active
       store.archiveCurrentPoll();
     }
 
@@ -75,7 +68,7 @@ export const store = {
     if (store.currentPoll) {
       if (store.currentPoll.timerId) {
         clearTimeout(store.currentPoll.timerId);
-        store.currentPoll.timerId = undefined; // ENSURE THIS LINE IS PRESENT AND EFFECTIVE
+        store.currentPoll.timerId = undefined;
       }
       store.currentPoll.isActive = false;
       store.currentPoll.timeRemaining = 0;
@@ -84,12 +77,11 @@ export const store = {
 
   archiveCurrentPoll: () => {
     if (store.currentPoll) {
-      store.endCurrentPoll(); // This already clears and undefines the timerId
+      store.endCurrentPoll();
 
-      // Create a copy for archiving, ensuring timerId is not part of the archived object
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { timerId, ...pollToArchive } = store.currentPoll;
-      store.pastPolls.push(pollToArchive as Poll); // Cast if necessary, or ensure Poll type allows undefined timerId
+      store.pastPolls.push(pollToArchive as Poll);
 
       store.currentPoll = null;
     }
@@ -111,7 +103,7 @@ export const store = {
     };
     store.chatMessages.push(chatMessage);
     if (store.chatMessages.length > 100) {
-      // Keep last 100 messages
+      // keep last 100 messages
       store.chatMessages.shift();
     }
     return chatMessage;

@@ -57,7 +57,6 @@ const PollHistoryModal = () => {
           </div>
         </div>
         {pastPolls.length > 0 ? (
-          // custom-scrollbar from App.css global styles
           <div className="space-y-6 overflow-y-auto custom-scrollbar pr-2 flex-grow">
             {pastPolls
               .slice()
