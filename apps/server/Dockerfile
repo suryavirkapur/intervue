@@ -47,6 +47,7 @@ WORKDIR /app/apps/server
 # pnpm, when run here, will use apps/server/package.json's "build" script ("tsc").
 # It will find 'tsc' because the dependencies (including typescript) were installed
 # into the shared node_modules by the root-level pnpm install.
+RUN pnpm install
 RUN pnpm run build
 # This effectively becomes `cd /app/apps/server && pnpm run build`
 
