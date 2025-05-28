@@ -10,25 +10,24 @@ dotenv.config();
 const app = express();
 const server = http.createServer(app);
 
-// This variable is no longer strictly needed for CORS config if allowing all,
-// but still good for logging or other purposes.
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000'; // Kept for logging
+// Use the specific client URL from environment variable or default to your production URL
+// It's good practice to have this configurable via .env for different environments (dev, staging, prod)
+const clientUrl = 'https://intervue.svk77.com';
 
 const io = new Server(server, {
   cors: {
-    origin: '*', // <-- MODIFIED: Allow all origins for Socket.IO
+    origin: clientUrl, // <-- MODIFIED: Use the specific clientUrl
     methods: ['GET', 'POST'],
-    // credentials: true // Set to true if you need to send cookies or authorization headers
-    // from the client. If origin is "*", credentials cannot be true.
-    // If you need credentials, you must specify exact origins or use a function.
+    // credentials: true // Uncomment if your client sends credentials (cookies, auth headers)
+    // and you need the server to accept them.
   },
 });
 
-// Configure Express to allow all origins for HTTP requests
+// Configure Express to allow only the specific clientUrl for HTTP requests
 app.use(
   cors({
-    origin: '*', // <-- MODIFIED: Allow all origins for Express HTTP requests
-    // credentials: true // Same caveat as above for Socket.IO
+    origin: clientUrl, // <-- MODIFIED: Use the specific clientUrl
+    // credentials: true // Uncomment if needed, same as for Socket.IO
   }),
 );
 
@@ -41,8 +40,5 @@ initializeSocketHandlers(io);
 const PORT = process.env.PORT || 4000;
 server.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
-  // Updated log message to reflect CORS change
-  console.log(`CORS: Allowing connections from any origin.`);
-  // You can still log the intended CLIENT_URL if it's used for other features
-  // console.log(`Intended client URL (for other features, not CORS restriction): ${clientUrl}`);
+  console.log(`Allowing connections from: ${clientUrl}`); // Log the specific URL
 });
