@@ -1,0 +1,25 @@
+{
+  "name": "live-polling-system-root",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev:server": "pnpm --filter server dev",
+    "dev:client": "pnpm --filter client dev",
+    "dev": "concurrently \"pnpm run dev:server\" \"pnpm run dev:client\"",
+    "build:server": "pnpm --filter server build",
+    "build:client": "pnpm --filter client build",
+    "build": "pnpm run build:client && pnpm run build:server",
+    "start:server": "pnpm --filter server start",
+    "start": "pnpm run start:server",
+    "lint": "pnpm --filter \"./**\" lint",
+    "format": "pnpm --filter \"./**\" format"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "packageManager": "pnpm@9.1.0"
+}
