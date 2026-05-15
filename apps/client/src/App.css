@@ -1,19 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap');
-@import 'tailwindcss';
-
-@theme {
-  --font-primary: 'Sora', 'sans-serif';
-
-  --color-primary-light: #7765da;
-  --color-primary-medium: #5767d0;
-  --color-primary-deep: #4f0dce;
-
-  --color-text-dark: #373737;
-  --color-text-medium: #6e6e6e;
-  --color-text-light: #ffffff;
-
-  --color-border-unselected: #e0e0e0;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 body {
   @apply font-primary bg-gray-50 text-text-dark;
@@ -53,8 +41,7 @@ body {
   }
   .app-button:hover:not(:disabled) {
     @apply transform -translate-y-px shadow-lg;
-    box-shadow: 0 6px 15px
-      color-mix(in srgb, var(--color-primary-medium) 25%, transparent);
+    box-shadow: 0 6px 15px rgba(87, 103, 208, 0.25);
   }
   .app-button:active:not(:disabled) {
     @apply transform translate-y-0;

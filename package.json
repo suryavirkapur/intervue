@@ -2,20 +2,25 @@
   "name": "live-polling-system-root",
   "version": "1.0.0",
   "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
-    "dev:server": "pnpm --filter server dev",
-    "dev:client": "pnpm --filter client dev",
-    "dev": "concurrently \"pnpm run dev:server\" \"pnpm run dev:client\"",
-    "build:server": "pnpm --filter server build",
-    "build:client": "pnpm --filter client build",
-    "build": "pnpm run build:client && pnpm run build:server",
-    "start:server": "pnpm --filter server start",
-    "start": "pnpm run start:server",
-    "lint": "pnpm --filter \"./**\" lint",
-    "format": "pnpm --filter \"./**\" format"
+    "dev:server": "npm -w server run dev",
+    "dev:client": "npm -w client run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build:server": "npm -w server run build",
+    "build:client": "npm -w client run build",
+    "build": "npm run build:client && npm run build:server",
+    "start:server": "npm -w server run start",
+    "start": "npm run start:server",
+    "lint": "npm -w server run lint && npm -w client run lint",
+    "format": "npm -w server run format && npm -w client run format"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
   },
-  "packageManager": "pnpm@9.1.0"
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }
