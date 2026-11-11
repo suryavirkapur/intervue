@@ -16,5 +16,5 @@ socket.on('disconnect', (reason) => {
 });
 
 socket.on('connect_error', (err) => {
-  console.error('Socket connection error:', err.message, err.data);
+  console.error('Socket connection error:', err.message);
 });

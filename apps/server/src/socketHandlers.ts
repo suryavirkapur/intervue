@@ -1,7 +1,7 @@
-import { Server, Socket } from 'socket.io';
+import type { Server, Socket } from 'socket.io';
 import { store } from './store';
 
-import { Poll } from './types';
+import type { Poll } from './types';
 
 type ClientSafePoll = Omit<Poll, 'timerId'>;
 
@@ -319,7 +319,7 @@ export function initializeSocketHandlers(io: Server) {
       const pastPollsToSend = store.pastPolls.map((p) =>
         sanitizePollForClient(p as Poll),
       );
-      socket.emit('poll:history', pastPollsToSend); // MODIFIED (or just send store.pastPolls if already empty)
+      socket.emit('poll:history', pastPollsToSend);
     });
 
     socket.on('chat:sendMessage', ({ message }: { message: string }) => {
